@@ -250,6 +250,30 @@ static void orders(const Bytes& bytes,bool inline_pair) {
                 static_cast<U>(inline_pair),runs,after,now,later,runs);
 }
 
+// A phone transition can happen between two frames. The host must retire the
+// original binding even if the wheel appears open on both observations.
+static void phone_focus(const Bytes& plane) {
+    d2_owner s{};
+    const auto before=bind_row(10), after=bind_row(11);
+    auto first=page(1), last=page(2), out=sink();
+    REQUIRE(d2_open(&s,&before,plane.data(),D2_BYTES)==D2_OK);
+    REQUIRE(d2_cut(&s,&before,1)==D2_OK);
+    REQUIRE(d2_offer(&s,&before,&first,1,100,0)==D2_OK);
+    // Negative control. Silently skipping a frame alone leaves the old pair live.
+    REQUIRE(d2_read_text(&s,&before,101,&out)==D2_OK && equal(out,first));
+    d2_close(&s);
+    REQUIRE(d2_read_text(&s,&before,102,&out)==D2_WITHDRAWN);
+    REQUIRE(d2_open(&s,&before,plane.data(),D2_BYTES)==D2_WITHDRAWN);
+    REQUIRE(d2_open(&s,&after,plane.data(),D2_BYTES)==D2_OK);
+    REQUIRE(d2_offer(&s,&before,&first,2,103,0)==D2_WITHDRAWN);
+    REQUIRE(d2_read_text(&s,&after,104,&out)==D2_PENDING);
+    REQUIRE(d2_cut(&s,&after,2)==D2_OK);
+    REQUIRE(d2_offer(&s,&after,&last,3,105,0)==D2_OK);
+    REQUIRE(d2_read_text(&s,&after,106,&out)==D2_OK && equal(out,last));
+    d2_close(&s);
+    std::puts("phone_focus stale_without_retirement=1 stale_after_retirement=0");
+}
+
 int main(int argc,char**) {
     auto bytes=std::make_unique<Bytes>();
     if(argc==2) {
@@ -261,7 +285,7 @@ int main(int argc,char**) {
         REQUIRE(std::fread(bytes->data(),1,bytes->size(),stdin)==bytes->size());
         REQUIRE(std::fgetc(stdin)==EOF);
     }
-    edges(*bytes);controls(*bytes);
+    edges(*bytes);controls(*bytes);phone_focus(*bytes);
     orders(*bytes,false);orders(*bytes,true);
     std::puts(argc==2?"PASS synthetic=1 live=0":"PASS private_plane=1 live=0 ipc=0 VISE=0 native=0");
     return 0;

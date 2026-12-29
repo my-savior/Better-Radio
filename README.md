@@ -2,9 +2,13 @@
 
 [简体中文](README.zh-CN.md) · [Interop scenarios](docs/interop.md) · [How to contribute](CONTRIBUTING.md) · [Source provenance](NOTICE.md)
 
-For mod authors working on offline single-player compatibility. Start with the [native wheel fixture](wheel/fixture.cpp), the [optional phone app example](tests/coexistence.py), or the two diagnostic readers from Better Radio Manager 2.0.9.
+Better Radio adds a separate station for offline single-player use. Players can listen to playlists and follow synced lyrics. This repository lets other mod authors review how we handle shared UI resources.
 
-**Scope.** This tree builds the diagnostic and interoperability tests. The full radio, game integration, music providers, artwork and signing system are outside its scope. [Player downloads](https://github.com/my-savior/Better-Radio-Releases/releases/tag/v2.0.11) are maintained separately.
+**Using VISE?** Read the [D2.3 startup code](startup/order.rs), [run the five tests](docs/vise.md), or inspect the [phone focus regression](wheel/fixture.cpp). The compatibility build still uses a fallback station icon.
+
+Other starting points include the [native wheel fixture](wheel/fixture.cpp), the [optional phone app example](tests/coexistence.py), or the two diagnostic readers from Better Radio Manager 2.0.9.
+
+**Scope.** This tree includes the D2.3 startup decisions, diagnostic readers and interoperability tests. The full radio, game integration, music providers, artwork and signing system are outside its scope. [Player downloads](https://github.com/my-savior/Better-Radio-Releases/releases/latest) are maintained separately.
 
 ## Run a check
 

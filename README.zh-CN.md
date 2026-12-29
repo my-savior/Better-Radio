@@ -2,12 +2,19 @@
 
 [English](README.md) · [复现条件与边界](docs/interop.md) · [贡献指南](CONTRIBUTING.md) · [来源](NOTICE.md)
 
-这里开放 Better Radio 2.0.9 管理器的两段诊断源码，以及给模组作者复现手机图标与轮盘文字问题的离线例子。完整电台、音乐服务、游戏接入、素材和签发系统不在本仓库内。[玩家下载入口](https://github.com/my-savior/Better-Radio-Releases/releases/tag/v2.0.11)单独维护。
+Better Radio 在离线单人游戏中加入独立电台，支持播放歌单和同步歌词。
+
+**与 VISE 共存**
+
+可直接查看 D2.3 试件使用的[启动判断源码](startup/order.rs)、[五项离线测试](startup/review.rs)和[运行说明](docs/vise.md)。这次在 Continued 工坊版与 VISE 1.2.1 同开时，电台和受测的手机应用可以共存。台标仍使用回退图标，轮盘末首显示有待验证。
+
+仓库也提供 Better Radio 2.0.9 管理器的两段诊断源码，以及给模组作者复现手机图标与轮盘文字问题的离线例子。完整电台、音乐服务、游戏接入、素材和签发系统不在本仓库内。[玩家下载入口](https://github.com/my-savior/Better-Radio-Releases/releases/latest)单独维护。
 
 ## 怎么验证
 
 只使用合成数据，无需游戏、真实日志、账号或网络。打开本目录，按需要任选一条命令。
 
+- 64 位环境使用 Rust 1.85 或以上版本，运行 `rustc --edition=2024 --test -D warnings startup/review.rs -o startup-check.exe`，再执行 `./startup-check.exe`。覆盖两种先后、停用、等待超时及最后一轮状态变化。
 - 在有 Python 3.9 或更高版本的环境运行 `python -I -B tests/coexistence.py`。四项测试覆盖容量、后装顺序、快速切歌和同名内容撤销后重新出现。输入和预期结果见[模型](tests/coexistence.py)。
 - 在 Windows x64 的 PowerShell 7 运行 `pwsh -NoProfile -File ./test.ps1`。脚本在内存中编译两段源码，预期通过 39 项检查。路径判断沿用管理器的 Windows 语义。
 - [C11 与 C++20 轮盘样本](wheel/fixture.cpp)提供独立的读写两端。按[英文构建说明](README.md#optional-native-example)运行 CTest 会自动造图。两种策略各检查 840 种时序，比较立即交付与下一次绘制。只验证离线模型，没有接入 VISE。
